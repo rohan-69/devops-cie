@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Hospital Management</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background: #f8fafc; color: #0f172a; }
+    h1 { color: #0f766e; font-size: 1.4rem; }
+    form, table { background: #fff; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; width: 100%; margin-bottom: 1rem; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; box-sizing: border-box; }
+    input, select, button { padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+    button { background: #0f766e; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    .full { grid-column: 1 / -1; }
+    th, td { text-align: left; padding: 0.55rem; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+    .del { background: #dc2626; padding: 0.25rem 0.5rem; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>City Care Hospital — Appointments</h1>
+
+  <form id="form">
+    <input id="name" placeholder="Patient Name" required />
+    <input id="age" type="number" placeholder="Age" min="0" required />
+    <select id="doctor">
+      <option>Dr. Mehta (General)</option>
+      <option>Dr. Nair (Cardiology)</option>
+      <option>Dr. Iyer (Orthopedics)</option>
+    </select>
+    <input id="date" type="date" required />
+    <button class="full" type="submit">Add Appointment</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>Patient</th><th>Age</th><th>Doctor</th><th>Date</th><th>Action</th></tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+
+  <script>
+    const key = "mini_hms_v1";
+    const list = document.getElementById("list");
+    let items = JSON.parse(localStorage.getItem(key) || "[]");
+
+    function render() {
+      localStorage.setItem(key, JSON.stringify(items));
+      list.innerHTML = items.length
+        ? items.map((x, i) => `
+            <tr>
+              <td>${x.name}</td>
+              <td>${x.age}</td>
+              <td>${x.doctor}</td>
+              <td>${x.date}</td>
+              <td><button class="del" onclick="removeItem(${i})">Delete</button></td>
+            </tr>`).join("")
+        : `<tr><td colspan="5">No appointments yet.</td></tr>`;
+    }
+
+    window.removeItem = i => { items.splice(i, 1); render(); };
+
+    document.getElementById("form").onsubmit = e => {
+      e.preventDefault();
+      items.push({
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        doctor: document.getElementById("doctor").value,
+        date: document.getElementById("date").value
+      });
+      e.target.reset();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
